@@ -20,11 +20,13 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/index.ts
 var index_exports = {};
 __export(index_exports, {
+  AGE_ADAPTIVE_DEFAULTS: () => AGE_ADAPTIVE_DEFAULTS,
   API_ENDPOINTS: () => API_ENDPOINTS,
   APP_CONFIG: () => APP_CONFIG,
   DEFAULT_LANGUAGE: () => DEFAULT_LANGUAGE,
   LANGUAGE_GREETINGS: () => LANGUAGE_GREETINGS,
   LANGUAGE_NAMES: () => LANGUAGE_NAMES,
+  MASCOT_CONFIGS: () => MASCOT_CONFIGS,
   SUPPORTED_LANGUAGES: () => SUPPORTED_LANGUAGES,
   VOICE_CONFIG: () => VOICE_CONFIG,
   detectRedFlags: () => detectRedFlags,
@@ -73,6 +75,69 @@ function isPrescriptionCard(card) {
 function isMedicationPlanCard(card) {
   return card.cardType === "medication_plan";
 }
+
+// src/types/child-mode.ts
+var AGE_ADAPTIVE_DEFAULTS = {
+  toddler: {
+    ageGroup: "toddler",
+    fontSize: "extra-large",
+    inputMode: "buttons_only",
+    mascotVisibility: "always",
+    animationLevel: "high",
+    vocabularyLevel: "simple"
+  },
+  young_child: {
+    ageGroup: "young_child",
+    fontSize: "large",
+    inputMode: "buttons_text",
+    mascotVisibility: "responsive",
+    animationLevel: "moderate",
+    vocabularyLevel: "moderate"
+  },
+  preteen: {
+    ageGroup: "preteen",
+    fontSize: "standard",
+    inputMode: "full",
+    mascotVisibility: "optional",
+    animationLevel: "subtle",
+    vocabularyLevel: "standard"
+  }
+};
+var MASCOT_CONFIGS = {
+  gabby: {
+    type: "gabby",
+    name: { en: "Gabby", fil: "Gabby", bcl: "Gabby" },
+    description: {
+      en: "A friendly carabao with a nurse cap",
+      fil: "Isang mabait na kalabaw na may nurse cap",
+      bcl: "Sarong maboot na karabaw na may nurse cap"
+    },
+    personality: "warm, patient, encouraging",
+    targetAge: ["toddler", "young_child", "preteen"]
+  },
+  tala: {
+    type: "tala",
+    name: { en: "Tala", fil: "Tala", bcl: "Tala" },
+    description: {
+      en: "A magical star fairy",
+      fil: "Isang mahiwagang bituin na diwata",
+      bcl: "Sarong mahiwaga na bitoon na diwata"
+    },
+    personality: "gentle, magical, soothing",
+    targetAge: ["toddler", "young_child"]
+  },
+  bantay: {
+    type: "bantay",
+    name: { en: "Bantay", fil: "Bantay", bcl: "Bantay" },
+    description: {
+      en: "A wise owl doctor",
+      fil: "Isang matalinong kuwago na doktor",
+      bcl: "Sarong madunong na kuwago na doktor"
+    },
+    personality: "knowledgeable, respectful, calm",
+    targetAge: ["young_child", "preteen"]
+  }
+};
 
 // src/constants/languages.ts
 var SUPPORTED_LANGUAGES = ["en", "fil", "bcl"];
@@ -451,11 +516,13 @@ function isHealthRelated(message) {
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  AGE_ADAPTIVE_DEFAULTS,
   API_ENDPOINTS,
   APP_CONFIG,
   DEFAULT_LANGUAGE,
   LANGUAGE_GREETINGS,
   LANGUAGE_NAMES,
+  MASCOT_CONFIGS,
   SUPPORTED_LANGUAGES,
   VOICE_CONFIG,
   detectRedFlags,

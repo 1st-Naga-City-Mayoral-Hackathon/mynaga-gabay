@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ChildModeProvider } from '@/contexts/ChildModeContext';
 import { AuthProvider } from '@/components/AuthProvider';
 import './globals.css';
 
@@ -33,7 +34,9 @@ export default function RootLayout({
                 >
                     <AuthProvider>
                         <LanguageProvider>
-                            {children}
+                            <ChildModeProvider>
+                                {children}
+                            </ChildModeProvider>
                         </LanguageProvider>
                     </AuthProvider>
                 </ThemeProvider>

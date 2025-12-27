@@ -349,4 +349,189 @@ enum IntakeSource {
   @@schema("mynaga_api")
 }
 
+// =============================================================================
+// Child-Friendly Mode (mynaga_api)
+// =============================================================================
+
+model ChildProfile {
+  id               String      @id @default(uuid())
+  preferredName    String
+  ageGroup         AgeGroup
+  guardianUserId   String      // References NextAuth User.id
+  preferredMascot  MascotType  @default(gabby)
+  preferredLanguage String     @default("fil")
+  voiceEnabled     Boolean     @default(true)
+  isActive         Boolean     @default(true)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  guardianConsents GuardianConsent[]
+  childSessions    ChildSession[]
+  escalationEvents EscalationEvent[]
+  healthReports    ChildHealthReport[]
+
+  @@index([guardianUserId])
+  @@index([isActive])
+  @@schema("mynaga_api")
+}
+
+enum AgeGroup {
+  toddler      // 2-4 years
+  young_child  // 5-8 years
+  preteen      // 9-12 years
+
+  @@schema("mynaga_api")
+}
+
+enum MascotType {
+  gabby   // Carabao with nurse cap
+  tala    // Star fairy
+  bantay  // Wise owl doctor
+
+  @@schema("mynaga_api")
+}
+
+model GuardianConsent {
+  id                       String   @id @default(uuid())
+  childProfileId           String
+  guardianUserId           String
+  consentVersion           String   @default("1.0")
+  consentDate              DateTime @default(now())
+  dataCollectionAgreed     Boolean  @default(true)
+  emergencyContactProvided Boolean  @default(false)
+  emergencyContactName     String?
+  emergencyContactRelation String?
+  emergencyContactPhone    String?
+  emergencyContactAltPhone String?
+  isActive                 Boolean  @default(true)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  childProfile ChildProfile @relation(fields: [childProfileId], references: [id], onDelete: Cascade)
+
+  @@index([childProfileId])
+  @@index([guardianUserId])
+  @@schema("mynaga_api")
+}
+
+model ChildSession {
+  id                 String          @id @default(uuid())
+  childProfileId     String
+  sessionId          String          @unique // Chat session ID
+  supervisionMode    SupervisionMode
+  startedAt          DateTime        @default(now())
+  endedAt            DateTime?
+  escalationTriggered Boolean        @default(false)
+  escalationLevel    EscalationLevel?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  childProfile     ChildProfile      @relation(fields: [childProfileId], references: [id], onDelete: Cascade)
+  collectedSymptoms CollectedSymptom[]
+  escalationEvents EscalationEvent[]
+  healthReports    ChildHealthReport[]
+
+  @@index([childProfileId])
+  @@index([sessionId])
+  @@index([startedAt])
+  @@schema("mynaga_api")
+}
+
+enum SupervisionMode {
+  parent_present
+  healthcare_staff
+  unsupervised
+  mixed
+
+  @@schema("mynaga_api")
+}
+
+enum EscalationLevel {
+  low       // In-app message
+  moderate  // Session pause
+  high      // SMS/push notification
+  emergency // All of the above + show emergency numbers
+
+  @@schema("mynaga_api")
+}
+
+model CollectedSymptom {
+  id              String     @id @default(uuid())
+  childSessionId  String
+  symptomId       String
+  bodyRegion      BodyRegion
+  painLevel       Int?       // 1-5 scale
+  durationValue   Int?
+  durationUnit    String?    // 'minutes', 'hours', 'days'
+  additionalNotes String?
+  timestamp       DateTime   @default(now())
+
+  childSession ChildSession @relation(fields: [childSessionId], references: [id], onDelete: Cascade)
+
+  @@index([childSessionId])
+  @@index([symptomId])
+  @@schema("mynaga_api")
+}
+
+enum BodyRegion {
+  head
+  throat
+  chest
+  tummy
+  arms
+  legs
+  skin
+  back
+
+  @@schema("mynaga_api")
+}
+
+model EscalationEvent {
+  id                   String          @id @default(uuid())
+  childSessionId       String
+  childProfileId       String
+  level                EscalationLevel
+  reason               String
+  triggeredAt          DateTime        @default(now())
+  notificationSent     Boolean         @default(false)
+  notificationSentAt   DateTime?
+  guardianAcknowledged Boolean         @default(false)
+  acknowledgedAt       DateTime?
+  createdAt            DateTime        @default(now())
+
+  childSession ChildSession @relation(fields: [childSessionId], references: [id], onDelete: Cascade)
+  childProfile ChildProfile @relation(fields: [childProfileId], references: [id], onDelete: Cascade)
+
+  @@index([childSessionId])
+  @@index([childProfileId])
+  @@index([level])
+  @@index([triggeredAt])
+  @@schema("mynaga_api")
+}
+
+model ChildHealthReport {
+  id               String          @id @default(uuid())
+  childProfileId   String
+  childSessionId   String
+  generatedAt      DateTime        @default(now())
+  painScale        Int             // Max pain level reported
+  bodyRegions      BodyRegion[]    // Affected body regions
+  urgencyLevel     EscalationLevel
+  redFlags         String[]
+  recommendedAction String
+  supervisionMode  SupervisionMode
+  language         String
+  rawTranscript    String?         @db.Text
+  createdAt        DateTime        @default(now())
+
+  childProfile ChildProfile @relation(fields: [childProfileId], references: [id], onDelete: Cascade)
+  childSession ChildSession @relation(fields: [childSessionId], references: [id], onDelete: Cascade)
+
+  @@index([childProfileId])
+  @@index([childSessionId])
+  @@index([generatedAt])
+  @@index([urgencyLevel])
+  @@schema("mynaga_api")
+}
+
 

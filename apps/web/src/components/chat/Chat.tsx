@@ -367,6 +367,35 @@ export function Chat({ language: langProp }: ChatProps) {
           </div>
         )}
 
+        {/* Kids Mode Portal */}
+        <Link
+          href="/kids"
+          className="mx-4 my-2 flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-amber-100 to-orange-100 dark:from-amber-900/30 dark:to-orange-900/30 border border-amber-200 dark:border-amber-700 hover:shadow-md transition-all group"
+        >
+          <div className="flex items-center gap-3">
+            <span className="text-2xl">🧸</span>
+            <div>
+              <p className="font-medium text-amber-800 dark:text-amber-200 text-sm">
+                {language === 'fil'
+                  ? 'Mode para sa mga Bata'
+                  : language === 'bcl'
+                    ? 'Mode para sa mga Aki'
+                    : 'Kids Mode'}
+              </p>
+              <p className="text-xs text-amber-600 dark:text-amber-300">
+                {language === 'fil'
+                  ? 'Friendly mascots para sa mga anak mo'
+                  : language === 'bcl'
+                    ? 'Friendly mascots para sa mga aki mo'
+                    : 'Friendly mascots for your children'}
+              </p>
+            </div>
+          </div>
+          <span className="text-amber-600 dark:text-amber-300 group-hover:translate-x-1 transition-transform">
+            →
+          </span>
+        </Link>
+
         {/* Messages */}
         <ChatMessages messages={messages} isLoading={isLoading} />
 

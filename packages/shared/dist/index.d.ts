@@ -316,6 +316,228 @@ declare function isBookingCard(card: AssistantCard): card is BookingCard;
 declare function isPrescriptionCard(card: AssistantCard): card is PrescriptionCard;
 declare function isMedicationPlanCard(card: AssistantCard): card is MedicationPlanCard;
 
+/**
+ * Child-Friendly Mode Types
+ * Types for the child health companion feature
+ */
+type AgeGroup = 'toddler' | 'young_child' | 'preteen';
+type MascotType = 'gabby' | 'tala' | 'bantay';
+type SupervisionMode = 'parent_present' | 'healthcare_staff' | 'unsupervised' | 'mixed';
+type EscalationLevel = 'low' | 'moderate' | 'high' | 'emergency';
+type BodyRegion = 'head' | 'throat' | 'chest' | 'tummy' | 'arms' | 'legs' | 'skin' | 'back';
+/**
+ * Child profile created by guardian
+ */
+interface ChildProfile {
+    id: string;
+    preferredName: string;
+    ageGroup: AgeGroup;
+    guardianUserId: string;
+    preferredMascot: MascotType;
+    preferredLanguage: string;
+    voiceEnabled: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+}
+/**
+ * Guardian consent record
+ */
+interface GuardianConsent {
+    id: string;
+    childProfileId: string;
+    guardianUserId: string;
+    consentVersion: string;
+    consentDate: Date;
+    dataCollectionAgreed: boolean;
+    emergencyContactProvided: boolean;
+    emergencyContact?: EmergencyContact;
+}
+/**
+ * Emergency contact information
+ */
+interface EmergencyContact {
+    name: string;
+    relationship: string;
+    phone: string;
+    alternatePhone?: string;
+}
+/**
+ * Supervision context for a session
+ */
+interface SupervisionContext {
+    mode: SupervisionMode;
+    canEscalate: boolean;
+    guardianPresent: boolean;
+    emergencyContact?: EmergencyContact;
+}
+/**
+ * Child mode settings for the session
+ */
+interface ChildModeSettings {
+    enabled: boolean;
+    activeProfile?: ChildProfile;
+    supervision: SupervisionContext;
+    guardianConsent?: GuardianConsent;
+}
+/**
+ * Child session for tracking interactions
+ */
+interface ChildSession {
+    id: string;
+    childProfileId: string;
+    sessionId: string;
+    supervisionMode: SupervisionMode;
+    startedAt: Date;
+    endedAt?: Date;
+    symptomsSummary?: SymptomsSummary;
+    escalationTriggered: boolean;
+    escalationLevel?: EscalationLevel;
+}
+/**
+ * Collected symptoms during a session
+ */
+interface CollectedSymptom {
+    id: string;
+    symptomId: string;
+    bodyRegion: BodyRegion;
+    painLevel?: number;
+    duration?: SymptomDuration;
+    additionalNotes?: string;
+    timestamp: Date;
+}
+/**
+ * Duration of symptom
+ */
+interface SymptomDuration {
+    value: number;
+    unit: 'minutes' | 'hours' | 'days';
+}
+/**
+ * Summary of symptoms for health report
+ */
+interface SymptomsSummary {
+    symptoms: CollectedSymptom[];
+    maxPainLevel: number;
+    bodyRegionsAffected: BodyRegion[];
+    primaryConcern?: string;
+}
+/**
+ * Child symptom card for visual picker
+ */
+interface ChildSymptomCard {
+    id: string;
+    symptomId: string;
+    displayName: {
+        en: string;
+        fil: string;
+        bcl: string;
+    };
+    illustration: string;
+    bodyRegion: BodyRegion;
+    ageAppropriate: AgeGroup[];
+    followUpQuestions: ChildFollowUpQuestion[];
+}
+/**
+ * Follow-up question for symptom
+ */
+interface ChildFollowUpQuestion {
+    id: string;
+    question: {
+        en: string;
+        fil: string;
+        bcl: string;
+    };
+    responseType: 'yes_no' | 'scale' | 'duration' | 'select_multiple';
+    options?: QuestionOption[];
+}
+/**
+ * Option for follow-up questions
+ */
+interface QuestionOption {
+    id: string;
+    label: {
+        en: string;
+        fil: string;
+        bcl: string;
+    };
+    value: string;
+    icon?: string;
+}
+/**
+ * Child health report for guardian/healthcare
+ */
+interface ChildHealthReport {
+    reportId: string;
+    childProfileId: string;
+    sessionId: string;
+    generatedAt: Date;
+    symptoms: CollectedSymptom[];
+    painScale: number;
+    bodyRegionsAffected: BodyRegion[];
+    duration?: SymptomDuration;
+    urgencyLevel: EscalationLevel;
+    redFlags: string[];
+    recommendedAction: string;
+    supervisionMode: SupervisionMode;
+    language: string;
+    rawTranscript?: string;
+}
+/**
+ * Escalation event
+ */
+interface EscalationEvent {
+    id: string;
+    sessionId: string;
+    childProfileId: string;
+    level: EscalationLevel;
+    reason: string;
+    triggeredAt: Date;
+    notificationSent: boolean;
+    guardianAcknowledged: boolean;
+    acknowledgedAt?: Date;
+}
+/**
+ * Age-specific UI configuration
+ */
+interface AgeAdaptiveConfig {
+    ageGroup: AgeGroup;
+    fontSize: 'extra-large' | 'large' | 'standard';
+    inputMode: 'buttons_only' | 'buttons_text' | 'full';
+    mascotVisibility: 'always' | 'responsive' | 'optional';
+    animationLevel: 'high' | 'moderate' | 'subtle';
+    vocabularyLevel: 'simple' | 'moderate' | 'standard';
+}
+/**
+ * Default configurations per age group
+ */
+declare const AGE_ADAPTIVE_DEFAULTS: Record<AgeGroup, AgeAdaptiveConfig>;
+/**
+ * Mascot state for animations
+ */
+type MascotState = 'idle' | 'happy' | 'concerned' | 'thinking' | 'waving' | 'listening' | 'speaking';
+/**
+ * Mascot configuration
+ */
+interface MascotConfig {
+    type: MascotType;
+    name: {
+        en: string;
+        fil: string;
+        bcl: string;
+    };
+    description: {
+        en: string;
+        fil: string;
+        bcl: string;
+    };
+    personality: string;
+    targetAge: AgeGroup[];
+}
+/**
+ * Default mascot configurations
+ */
+declare const MASCOT_CONFIGS: Record<MascotType, MascotConfig>;
+
 declare const SUPPORTED_LANGUAGES: readonly ["en", "fil", "bcl"];
 type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 declare const LANGUAGE_NAMES: Record<SupportedLanguage, string>;
@@ -409,4 +631,4 @@ declare function triageMessage(message: string, language?: TriageLanguage): Tria
  */
 declare function isHealthRelated(message: string): boolean;
 
-export { API_ENDPOINTS, APP_CONFIG, type ApiError, type ApiResponse, type Appointment, type AssistantCard, type AssistantEnvelope, type BookingCard, type BookingStatus, type ChatRequest, type ChatResponse, type ConversationContext, type CreateAppointmentRequest, DEFAULT_LANGUAGE, type Doctor, type EnhancedChatRequest, type EnvelopeLanguage, type FacilityCard, type FacilityType, type GeoJSONLineString, type HealthFacility, LANGUAGE_GREETINGS, LANGUAGE_NAMES, type Medication, type MedicationCard, type MedicationCardItem, type MedicationPlanCard, type MedicationPlanItem, type Message, type MessageMetadata, type MessageRole, type MessageType, type PhilHealthInfo, type PrescriptionCard, type PrescriptionConfidence, type PrescriptionData, type PrescriptionMedicationItem, type RAGSource, type RouteCard, type RouteStep, SUPPORTED_LANGUAGES, type SafetyInfo, type ScheduleCard, type ScheduleSlot, type SupportedLanguage, type SymptomContext, type SymptomMatch, type SyncEventType, type SyncOutboxEvent, type TriageLanguage, type TriageResult, type UrgencyLevel, type User, type UserLocation, type UserPreferences, VOICE_CONFIG, detectRedFlags, detectSymptoms, determineUrgency, getFollowUpQuestions, getFollowUpQuestionsLocalized, getMedicationCard, isAssistantEnvelope, isBookingCard, isFacilityCard, isHealthRelated, isMedicationCard, isMedicationPlanCard, isPrescriptionCard, isRouteCard, isScheduleCard, triageMessage };
+export { AGE_ADAPTIVE_DEFAULTS, API_ENDPOINTS, APP_CONFIG, type AgeAdaptiveConfig, type AgeGroup, type ApiError, type ApiResponse, type Appointment, type AssistantCard, type AssistantEnvelope, type BodyRegion, type BookingCard, type BookingStatus, type ChatRequest, type ChatResponse, type ChildFollowUpQuestion, type ChildHealthReport, type ChildModeSettings, type ChildProfile, type ChildSession, type ChildSymptomCard, type CollectedSymptom, type ConversationContext, type CreateAppointmentRequest, DEFAULT_LANGUAGE, type Doctor, type EmergencyContact, type EnhancedChatRequest, type EnvelopeLanguage, type EscalationEvent, type EscalationLevel, type FacilityCard, type FacilityType, type GeoJSONLineString, type GuardianConsent, type HealthFacility, LANGUAGE_GREETINGS, LANGUAGE_NAMES, MASCOT_CONFIGS, type MascotConfig, type MascotState, type MascotType, type Medication, type MedicationCard, type MedicationCardItem, type MedicationPlanCard, type MedicationPlanItem, type Message, type MessageMetadata, type MessageRole, type MessageType, type PhilHealthInfo, type PrescriptionCard, type PrescriptionConfidence, type PrescriptionData, type PrescriptionMedicationItem, type QuestionOption, type RAGSource, type RouteCard, type RouteStep, SUPPORTED_LANGUAGES, type SafetyInfo, type ScheduleCard, type ScheduleSlot, type SupervisionContext, type SupervisionMode, type SupportedLanguage, type SymptomContext, type SymptomDuration, type SymptomMatch, type SymptomsSummary, type SyncEventType, type SyncOutboxEvent, type TriageLanguage, type TriageResult, type UrgencyLevel, type User, type UserLocation, type UserPreferences, VOICE_CONFIG, detectRedFlags, detectSymptoms, determineUrgency, getFollowUpQuestions, getFollowUpQuestionsLocalized, getMedicationCard, isAssistantEnvelope, isBookingCard, isFacilityCard, isHealthRelated, isMedicationCard, isMedicationPlanCard, isPrescriptionCard, isRouteCard, isScheduleCard, triageMessage };
