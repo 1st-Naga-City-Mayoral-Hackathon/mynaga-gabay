@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { Header } from '@/components/Header';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { Hospital } from 'lucide-react';
 
 function LoginForm() {
     const router = useRouter();
@@ -110,8 +111,9 @@ function LoginForm() {
                     <div className="glass-card p-8 bg-white dark:bg-slate-900/50 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl">
                         {/* Logo */}
                         <div className="text-center mb-8">
-                            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-500 to-teal-600 shadow-lg shadow-teal-500/25 mb-4">
-                                <span className="text-3xl">🏥</span>
+                            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-gabay-orange-500 to-gabay-orange-600 shadow-lg shadow-gabay-orange-500/25 mb-4">
+                                {/* Lucide React mo ang nasa hospital */}
+                                <Hospital className="w-8 h-8 text-white" /> 
                             </div>
                             <h1 className="text-2xl font-bold text-slate-800 dark:text-white">
                                 {isLogin ? t('auth.welcome') : t('auth.create')}
@@ -126,7 +128,7 @@ function LoginForm() {
                             <button
                                 onClick={() => { setIsLogin(true); setError(''); setSuccess(''); }}
                                 className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${isLogin
-                                    ? 'bg-white dark:bg-slate-700 text-teal-600 shadow-sm'
+                                    ? 'bg-white dark:bg-slate-700 text-gabay-orange shadow-sm'
                                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                                     }`}
                             >
@@ -135,7 +137,7 @@ function LoginForm() {
                             <button
                                 onClick={() => { setIsLogin(false); setError(''); setSuccess(''); }}
                                 className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${!isLogin
-                                    ? 'bg-white dark:bg-slate-700 text-teal-600 shadow-sm'
+                                    ? 'bg-white dark:bg-slate-700 text-gabay-orange shadow-sm'
                                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                                     }`}
                             >
@@ -169,7 +171,7 @@ function LoginForm() {
                                         onChange={handleChange}
                                         required={!isLogin}
                                         placeholder="Juan dela Cruz"
-                                        className="w-full px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-teal-500 outline-none transition-all"
+                                        className="w-full px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-gabay-orange-500 outline-none transition-all"
                                     />
                                 </div>
                             )}
@@ -185,7 +187,7 @@ function LoginForm() {
                                     onChange={handleChange}
                                     required
                                     placeholder="juan@example.com"
-                                    className="w-full px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-teal-500 outline-none transition-all"
+                                    className="w-full px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-gabay-orange-500 outline-none transition-all"
                                 />
                             </div>
 
@@ -201,7 +203,7 @@ function LoginForm() {
                                     required
                                     placeholder="••••••••"
                                     minLength={8}
-                                    className="w-full px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-teal-500 outline-none transition-all"
+                                    className="w-full px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-gabay-orange-500 outline-none transition-all"
                                 />
                             </div>
 
@@ -217,14 +219,14 @@ function LoginForm() {
                                         onChange={handleChange}
                                         required={!isLogin}
                                         placeholder="••••••••"
-                                        className="w-full px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-teal-500 outline-none transition-all"
+                                        className="w-full px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 <focus:ring-gabay-orange-500></focus:ring-gabay-orange-500> outline-none transition-all"
                                     />
                                 </div>
                             )}
 
                             {isLogin && (
                                 <div className="flex justify-end">
-                                    <button type="button" className="text-sm text-teal-600 hover:underline">
+                                    <button type="button" className="text-sm text-gabay-orange-600 hover:underline">
                                         {t('auth.forgot')}
                                     </button>
                                 </div>
@@ -233,7 +235,7 @@ function LoginForm() {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="w-full py-2.5 rounded-lg bg-gradient-to-r from-teal-500 to-teal-600 text-white font-medium hover:shadow-lg hover:shadow-teal-500/25 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                                className="w-full py-2.5 rounded-lg bg-gradient-to-r from-gabay-orange to-gabay-orange text-white font-medium hover:shadow-lg hover:shadow-gabay-orange-500/25 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
                             >
                                 {isLoading ? 'Please wait...' : (isLogin ? t('auth.signin') : t('auth.create'))}
                             </button>
@@ -272,7 +274,7 @@ function LoginForm() {
                         <div className="mt-6 text-center">
                             <Link
                                 href="/chat"
-                                className="text-sm text-slate-500 hover:text-teal-600 transition-colors"
+                                className="text-sm text-slate-500 hover:text-gabay-orange transition-colors"
                             >
                                 {t('auth.guest')} →
                             </Link>
@@ -288,7 +290,7 @@ export default function LoginPage() {
     return (
         <Suspense fallback={
             <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gabay-teal"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gabay-orange"></div>
             </div>
         }>
             <LoginForm />
